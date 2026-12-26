@@ -1165,7 +1165,6 @@ private:
 
 	// M o u s e   G r a b b e r
 	qglviewer::MouseGrabber* mouseGrabber_;
-	bool mouseGrabberIsAManipulatedFrame_;
 	bool mouseGrabberIsAManipulatedCameraFrame_;
 	QMap<size_t, bool> disabledMouseGrabbers_;
 
