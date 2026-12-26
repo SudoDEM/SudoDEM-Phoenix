@@ -258,9 +258,12 @@ MSVG_ObjectsSet forceChainObjects(float line_width, float fill_opacity, Vector3r
 		objetos.add( poly );
 	}
 	//mean force
-	force /=force_num;
+	if (force_num == 0) return objetos;
+	force /= force_num;
+	if (!(force > 0.0)) return objetos;
 	for(auto ob:objetos.objetos){
 		MSVG_Polygon *poly = dynamic_cast<MSVG_Polygon*>(ob.get());
+		if (!poly) continue;
 		double w = poly->style.lines_width * (line_width/force);
 
 		if(w<0.1*line_width){
