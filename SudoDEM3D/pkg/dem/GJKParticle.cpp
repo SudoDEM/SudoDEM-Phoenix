@@ -1168,6 +1168,7 @@ bool GJKParticleLaw::go(shared_ptr<IGeom>& ig, shared_ptr<IPhys>& ip, Interactio
 	    State* de2 = Body::byId(idB,scene)->state.get();
 
 		GJKParticlePhys* phys = dynamic_cast<GJKParticlePhys*>(I->phys.get());
+		if (!phys) return false;
 
 		//erase the interaction when aAbB shows separation, otherwise keep it to be able to store previous separating plane for fast detection of separation
 		if (A->bound->min[0] >= B->bound->max[0] || B->bound->min[0] >= A->bound->max[0] || A->bound->min[1] >= B->bound->max[1] || B->bound->min[1] >= A->bound->max[1] || A->bound->min[2] >= B->bound->max[2] || B->bound->min[2] >= A->bound->max[2])  {
