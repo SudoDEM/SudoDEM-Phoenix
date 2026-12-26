@@ -11,6 +11,8 @@
 #include<sudodem/pkg/common/ElastMat.hpp>
 #include<sudodem/lib/pyutil/doc_opts.hpp>
 #include<cmath>
+#include <limits>
+#include <stdexcept>
 
 #include <chrono> //test function running time
 #include <random>
@@ -700,7 +702,20 @@ void PolySuperellipsoidPOV(const char* filename,std::vector<int> ids, double sca
 
 
 }
+static void validateVTKSlices(double slices) {
+    if (!std::isfinite(slices) || slices < 2.0 || slices > std::numeric_limits<int>::max() / 2) {
+        throw std::invalid_argument("VTK slice count must be finite, at least 2 and within the index range");
+    }
+    // Each quad contributes its size and four vertex indices to the POLYGONS record.
+    const int w = static_cast<int>(2 * slices);
+    const int h = static_cast<int>(slices);
+    if (static_cast<unsigned int>(h - 1) > std::numeric_limits<unsigned int>::max() / 5u / w) {
+        throw std::invalid_argument("Too many slices for VTK polygon indices");
+    }
+}
+
 void outputVTK(const char* filename,int slices){
+    validateVTKSlices(slices);
     std::cout << "writing Polydata into a VTK file" << std::endl;
     std::ofstream f;
     f.open(filename);
@@ -719,7 +734,8 @@ void outputVTK(const char* filename,int slices){
 	Vector3r pos, color,rxyz;
 	Vector2r eps;
 
-	int w=2*slices,h=slices;
+    const int w = static_cast<int>(2 * slices);
+    const int h = static_cast<int>(slices);
     //point counter
     unsigned int point_counter = 0;
     vector<Vector3r> vertices;//discretized vertices of a particle
@@ -823,6 +839,7 @@ Vector3r getSurface_PolySuperEllipsoid(Vector2r phi,double R,Vector2r eps, Vecto
   return Vector3r(x,y,z);
 }
 void outputVTK_PolySuperEllipsoid2(const char* filename,double R,Vector6r eps,Vector6r pShape,double slices){
+    validateVTKSlices(slices);
     //a poly-ellipsoid is controled by one size parameter and six shape parameters
     //Vector6r pshape:alpha1, alpha2, beta1, beta2,gamma1,gamma2
     std::cout << "writing Polydata into a VTK file" << std::endl;
@@ -837,7 +854,8 @@ void outputVTK_PolySuperEllipsoid2(const char* filename,double R,Vector6r eps,Ve
 //	Quaternionr quaternion;
 //	Vector3r pos, color,rxyz;
 
-	int w=2*slices,h=slices;
+    const int w = static_cast<int>(2 * slices);
+    const int h = static_cast<int>(slices);
     //point counter
     unsigned int point_counter = 0;
     vector<Vector3r> vertices;//discretized vertices of a particle
@@ -903,6 +921,7 @@ void outputVTK_PolySuperEllipsoid2(const char* filename,double R,Vector6r eps,Ve
 
 }
 void outputVTK_PolySuperEllipsoid(const char* filename,double R,Vector2r eps,Vector6r pShape,double slices){
+    validateVTKSlices(slices);
     //a poly-ellipsoid is controled by one size parameter and six shape parameters
     //Vector6r pshape:alpha1, alpha2, beta1, beta2,gamma1,gamma2
     std::cout << "writing Polydata into a VTK file" << std::endl;
@@ -917,7 +936,8 @@ void outputVTK_PolySuperEllipsoid(const char* filename,double R,Vector2r eps,Vec
 //	Quaternionr quaternion;
 //	Vector3r pos, color,rxyz;
 
-	int w=2*slices,h=slices;
+    const int w = static_cast<int>(2 * slices);
+    const int h = static_cast<int>(slices);
     //point counter
     unsigned int point_counter = 0;
     vector<Vector3r> vertices;//discretized vertices of a particle
@@ -997,6 +1017,7 @@ Vector3r getSurface_PolyEllipsoid(double theta, double phi,double R,Vector6r pSh
   return Vector3r(x,y,z);
 }
 void outputVTK_polyEllipsoid(const char* filename,double R,Vector6r pShape,double slices){
+    validateVTKSlices(slices);
     //a poly-ellipsoid is controled by one size parameter and six shape parameters
     //Vector6r pshape:alpha1, alpha2, beta1, beta2,gamma1,gamma2
     std::cout << "writing Polydata into a VTK file" << std::endl;
@@ -1011,7 +1032,8 @@ void outputVTK_polyEllipsoid(const char* filename,double R,Vector6r pShape,doubl
 //	Quaternionr quaternion;
 //	Vector3r pos, color,rxyz;
 
-	int w=2*slices,h=slices;
+    const int w = static_cast<int>(2 * slices);
+    const int h = static_cast<int>(slices);
     //point counter
     unsigned int point_counter = 0;
     vector<Vector3r> vertices;//discretized vertices of a particle
