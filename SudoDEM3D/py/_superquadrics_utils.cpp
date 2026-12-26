@@ -14,6 +14,8 @@
 
 #include <chrono> //test function running time
 #include <random>
+#include <stdexcept>
+#include <string>
 
 //quasi-random numbers for Monte Carlo
 // Uses std::random for pseudo-random sequences.
@@ -442,9 +444,17 @@ shared_ptr<Body> NewPolySuperellipsoid_rot(Vector2r eps, Vector6r rxyz, shared_p
 }
 //**********************************************************************************
 //output some basic data for post-processing, e.g., POV-ray
+static FILE* openOutputFile(const char* filename) {
+    FILE* file = fopen(filename, "w");
+    if (!file) {
+        throw std::runtime_error(std::string("Cannot open output file: ") + filename);
+    }
+    return file;
+}
+
 void outputPOV(const char* filename){
 
-	FILE * fin = fopen(filename,"w");//"a" - append;"r" -read; "w" -write
+	FILE* fin = openOutputFile(filename);
 	//writing file head of a POV file
 	fprintf(fin,"#version 3.6\n");
 	fprintf(fin,"//using the command: povray **.pov +A0.01 +W1600 +H1200\n");
@@ -541,7 +551,7 @@ void outputPOV(const char* filename){
 //output some basic data for post-processing, e.g., POV-ray
 void PolySuperellipsoidPOV(const char* filename,std::vector<int> ids, double scale){
 
-	FILE * fin = fopen(filename,"w");//"a" - append;"r" -read; "w" -write
+	FILE* fin = openOutputFile(filename);
 	//writing file head of a POV file
 	//fprintf(fin,"#version 3.6\n");
   //fprintf(fin, "#include \"colors.inc\"");
@@ -1080,7 +1090,7 @@ void outputVTK_polyEllipsoid(const char* filename,double R,Vector6r pShape,doubl
 //output geometrical info of an assembly
 void outputParticles(const char* filename){
 
-	FILE * fin = fopen(filename,"w");//"a" - append;"r" -read; "w" -write
+	FILE* fin = openOutputFile(filename);
 
 
 	//fprintf(fin,"volume\t%e\n",volume);
@@ -1143,7 +1153,7 @@ void outputParticles(const char* filename){
 //output particles by a list of ids
 void outputParticlesbyIds(const char* filename, std::vector<int> ids){
 
-	FILE * fin = fopen(filename,"w");//"a" - append;"r" -read; "w" -write
+	FILE* fin = openOutputFile(filename);
 
 
 	//fprintf(fin,"volume\t%e\n",volume);
@@ -1190,7 +1200,7 @@ void outputParticlesbyIds(const char* filename, std::vector<int> ids){
 //output positions of walls
 void outputWalls(const char* filename){
 
-	FILE * fin = fopen(filename,"w");//"a" - append;"r" -read; "w" -write
+	FILE* fin = openOutputFile(filename);
 
     Scene* scene=Omega::instance().getScene().get();
 	BodyContainer::iterator bi = scene->bodies->begin();
