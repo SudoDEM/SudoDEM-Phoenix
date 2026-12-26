@@ -123,7 +123,7 @@ Real Law2_ScGeom_MindlinPhys_Mindlin::normElastEnergy()
 		if(!I->isReal()) continue;
 		ScGeom* scg = dynamic_cast<ScGeom*>(I->geom.get());
 		MindlinPhys* phys = dynamic_cast<MindlinPhys*>(I->phys.get());
-		if (phys) {
+		if (scg && phys) {
 			if (includeAdhesion) {normEnergy += (std::pow(scg->penetrationDepth,5./2.)*2./5.*phys->kno - phys->adhesionForce*scg->penetrationDepth);}
 			else {normEnergy += std::pow(scg->penetrationDepth,5./2.)*2./5.*phys->kno;} // work done in the normal direction. NOTE: this is the integral
 			}
@@ -139,7 +139,7 @@ Real Law2_ScGeom_MindlinPhys_Mindlin::adhesionEnergy()
 		if(!I->isReal()) continue;
 		ScGeom* scg = dynamic_cast<ScGeom*>(I->geom.get());
 		MindlinPhys* phys = dynamic_cast<MindlinPhys*>(I->phys.get());
-		if (phys && includeAdhesion) {
+		if (scg && phys && includeAdhesion) {
 			Real R=scg->radius1*scg->radius2/(scg->radius1+scg->radius2);
 			Real gammapi=phys->adhesionForce/(4.*R);
 			adhesionEnergy += gammapi*pow(phys->radius,2);} // note that contact radius is calculated if we calculate energy components
