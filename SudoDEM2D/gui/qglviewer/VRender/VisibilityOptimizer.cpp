@@ -115,7 +115,7 @@ void VisibilityOptimizer::optimize(vector<PtrPrimitive>& primitives,VRenderParam
                                 {
                                         char buff[500] ;
                                         sprintf(buff,"Left: % 6ld - Culled: % 6ld", pindex,(long)nb_culled) ;
-                                        fprintf(stdout,buff);
+                                        fputs(buff, stdout);
 
                                         for(unsigned int j=0;j<strlen(buff);++j)
                                                 fprintf(stdout,"\b") ;

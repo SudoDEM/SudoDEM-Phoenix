@@ -103,7 +103,6 @@ void QGLViewer::defaultConstructor()
 	// #CONNECTION# default values in initFromDOMElement()
 	manipulatedFrame_ = NULL;
 	manipulatedFrameIsACamera_ = false;
-	mouseGrabberIsAManipulatedFrame_ = false;
 	mouseGrabberIsAManipulatedCameraFrame_ = false;
 	displayMessage_ = false;
 	connect(&messageTimer_, SIGNAL(timeout()), SLOT(hideMessage()));
@@ -1200,12 +1199,11 @@ void QGLViewer::mousePressEvent(QMouseEvent* e)
 	} else
 		if (mouseGrabber())
 		{
-			if (mouseGrabberIsAManipulatedFrame_)
+			if (ManipulatedFrame* mf = dynamic_cast<ManipulatedFrame*>(mouseGrabber()))
 			{
 				for (QMap<MouseBindingPrivate, MouseActionPrivate>::ConstIterator it=mouseBinding_.begin(), end=mouseBinding_.end(); it!=end; ++it)
 					if ((it.value().handler == FRAME) && (it.key().button == e->button()))
 					{
-						ManipulatedFrame* mf = dynamic_cast<ManipulatedFrame*>(mouseGrabber());
 						if (mouseGrabberIsAManipulatedCameraFrame_)
 						{
 							mf->ManipulatedFrame::startAction(it.value().action, it.value().withConstraint);
@@ -1394,12 +1392,11 @@ void QGLViewer::wheelEvent(QWheelEvent* e)
 {
 	if (mouseGrabber())
 	{
-		if (mouseGrabberIsAManipulatedFrame_)
+		if (ManipulatedFrame* mf = dynamic_cast<ManipulatedFrame*>(mouseGrabber()))
 		{
 			for (QMap<WheelBindingPrivate, MouseActionPrivate>::ConstIterator it=wheelBinding_.begin(), end=wheelBinding_.end(); it!=end; ++it)
 				if (it.value().handler == FRAME)
 				{
-					ManipulatedFrame* mf = dynamic_cast<ManipulatedFrame*>(mouseGrabber());
 					if (mouseGrabberIsAManipulatedCameraFrame_)
 					{
 						mf->ManipulatedFrame::startAction(it.value().action, it.value().withConstraint);
@@ -1535,7 +1532,6 @@ void QGLViewer::setMouseGrabber(MouseGrabber* mouseGrabber)
 
 	mouseGrabber_ = mouseGrabber;
 
-	mouseGrabberIsAManipulatedFrame_       = (dynamic_cast<ManipulatedFrame*>(mouseGrabber) != NULL);
 	mouseGrabberIsAManipulatedCameraFrame_ = ((dynamic_cast<ManipulatedCameraFrame*>(mouseGrabber) != NULL) &&
 											  (mouseGrabber != camera()->frame()));
 	Q_EMIT mouseGrabberChanged(mouseGrabber);
